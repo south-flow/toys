@@ -1,0 +1,32 @@
+{
+  "model_type": "yolo",
+  "training": {
+    "project_name": "toy_detection_custom",
+    "model_size": "m",
+    "epochs": 50,
+    "batch_size": 16,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0005,
+    "momentum": 0.937,
+    "patience": 15,
+    "imgsz": 640,
+    "device": "cuda",
+    "augment": true,
+    "mosaic": 1.0,
+    "output_dir": "./outputs/models",
+    "checkpoint_dir": "./checkpoints",
+    "log_dir": "./logs",
+    "seed": 42,
+    "mixed_precision": true,
+    "num_workers": 4
+  },
+  "dataset": {
+    "name": "custom_toys",
+    "data_dir": "./data/custom_toys",
+    "train_split": 0.7,
+    "val_split": 0.15,
+    "test_split": 0.15,
+    "augmentation": true,
+    "num_samples": null
+  }
+}
