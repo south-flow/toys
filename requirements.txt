@@ -1,0 +1,57 @@
+# ==================== 核心依赖 ====================
+# 深度学习框架
+torch>=2.0.0
+torchvision>=0.15.0
+
+# 视觉模型
+ultralytics>=8.0.0  # YOLOv8
+opencv-python>=4.8.0
+pillow>=10.0.0
+
+# 语言模型
+openai>=1.0.0  # OpenAI兼容接口
+dashscope>=1.14.0  # 阿里云通义千问
+transformers>=4.35.0  # 本地模型加载
+accelerate>=0.24.0  # 模型加速
+
+# 语音处理
+edge-tts>=6.1.0  # TTS合成
+playsound>=1.3.0  # 音频播放
+pyaudio>=0.2.13  # 音频录制
+
+# 语音识别（可选）
+# funasr>=1.0.0  # 阿里达摩院ASR（本地）
+# openai-whisper>=20231117  # OpenAI Whisper（本地）
+# webrtcvad>=2.0.10  # VAD语音活动检测
+
+# ==================== Web服务 ====================
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+python-multipart>=0.0.6  # 文件上传支持
+websockets>=12.0
+
+# ==================== 异步任务队列 ====================
+celery>=5.3.0
+redis>=5.0.0
+flower>=2.0.0  # Celery 监控
+
+# ==================== 向量数据库与 RAG ====================
+chromadb>=0.4.0
+sentence-transformers>=2.2.0
+
+# ==================== 数据库 ====================
+sqlalchemy>=2.0.0
+pymysql>=1.1.0
+aiomysql>=0.2.0  # 异步MySQL
+
+# ==================== 工具库 ====================
+numpy>=1.24.0
+pyyaml>=6.0
+requests>=2.31.0
+python-dotenv>=1.0.0
+
+# ==================== 开发工具 ====================
+pytest>=7.4.0
+pytest-asyncio>=0.21.0
+black>=23.0.0  # 代码格式化
+flake8>=6.0.0  # 代码检查
