@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WorldMate UI 预览 — 清新简约风</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    background: #f0f2f5;
+    color: #264653;
+    padding: 32px 16px;
+  }
+  h1 {
+    text-align: center;
+    font-size: 28px;
+    font-weight: 700;
+    color: #264653;
+    margin-bottom: 8px;
+  }
+  .subtitle {
+    text-align: center;
+    color: #8DA49E;
+    font-size: 14px;
+    margin-bottom: 40px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(375px, 1fr));
+    gap: 32px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .card {
+    background: #fff;
+    border-radius: 20px;
+    border: 1px solid #e0eded;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,.04);
+  }
+  .card-label {
+    padding: 12px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #8DA49E;
+    border-bottom: 1px solid #f0f4f3;
+    background: #fafcfb;
+  }
+  .phone {
+    width: 375px;
+    height: 720px;
+    margin: 0 auto;
+    position: relative;
+    overflow: hidden;
+    background: #FAFCFB;
+  }
+
+  /* ===== 登录页 ===== */
+  .login { padding: 48px 28px; }
+  .login .icon-box {
+    width: 48px; height: 48px;
+    background: #E8F6F3;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    color: #2A9D8F; font-size: 24px;
+  }
+  .login h2 { font-size: 28px; font-weight: 700; margin: 28px 0 8px; letter-spacing: -0.5px; }
+  .login .desc { font-size: 15px; color: #8DA49E; }
+  .login .form-box {
+    background: #fff;
+    border: 1px solid #e0eded;
+    border-radius: 16px;
+    padding: 24px;
+    margin-top: 40px;
+  }
+  .input-group { margin-bottom: 16px; }
+  .input-group label {
+    display: block;
+    font-size: 13px;
+    color: #8DA49E;
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  .input-field {
+    width: 100%;
+    padding: 12px 14px 12px 38px;
+    border: 1px solid #e0eded;
+    border-radius: 12px;
+    background: #f7faf9;
+    font-size: 14px;
+    color: #264653;
+    position: relative;
+  }
+  .input-wrap {
+    position: relative;
+  }
+  .input-wrap .icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #8DA49E;
+    font-size: 16px;
+  }
+  .btn-primary {
+    width: 100%;
+    height: 50px;
+    background: #2A9D8F;
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+  .login .bottom-link {
+    text-align: center;
+    margin-top: 24px;
+    font-size: 14px;
+    color: #8DA49E;
+  }
+  .login .bottom-link a { color: #2A9D8F; font-weight: 600; text-decoration: none; }
+
+  /* ===== 主页 ===== */
+  .home { padding: 16px 20px; }
+  .home-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 32px;
+  }
+  .child-info {
+    background: #fff;
+    border: 1px solid #e0eded;
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    flex: 1;
+    margin-right: 12px;
+    cursor: pointer;
+  }
+  .child-avatar {
+    width: 36px; height: 36px;
+    background: #E8F6F3;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    color: #2A9D8F; font-size: 18px;
+    margin-right: 10px;
+    flex-shrink: 0;
+  }
+  .child-info .info { flex: 1; }
+  .child-info .info .label { font-size: 11px; color: #8DA49E; }
+  .child-info .info .value { font-size: 13px; font-weight: 600; color: #264653; margin-top: 2px; }
+  .child-info .arrow { color: #8DA49E; font-size: 16px; }
+  .greeting-col { text-align: right; }
+  .greeting-col .greet { font-size: 13px; color: #8DA49E; }
+  .history-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #E8F6F3;
+    color: #2A9D8F;
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 4px;
+    cursor: pointer;
+  }
+  .home h3 { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 8px; }
+  .home .section-desc { font-size: 14px; color: #8DA49E; margin-bottom: 20px; }
+  .ai-selector {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  .ai-chip {
+    width: 80px;
+    background: #fff;
+    border: 1px solid #e0eded;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 4px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .ai-chip.active {
+    background: #E8F6F3;
+    border-color: #2A9D8F;
+    border-width: 2px;
+  }
+  .ai-chip .emoji { font-size: 32px; margin-bottom: 4px; }
+  .ai-chip .name { font-size: 10px; font-weight: 600; color: #8DA49E; }
+  .ai-chip.active .name { color: #2A9D8F; }
+  .preview-box {
+    width: 100%;
+    height: 220px;
+    background: #F2F7F6;
+    border: 1px solid #e0eded;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 32px;
+  }
+  .preview-box .placeholder-emoji { font-size: 80px; }
+  .btn-start {
+    width: 100%;
+    height: 56px;
+    background: #2A9D8F;
+    color: #fff;
+    border: none;
+    border-radius: 16px;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+  }
+
+  /* ===== 故事创建页 ===== */
+  .story { padding: 16px 20px; }
+  .story .top-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .tag-green { background: #E8F6F3; color: #2A9D8F; }
+  .tag-gray { background: #F2F7F6; color: #264653; border: 1px solid #e0eded; }
+  .tag-rec {
+    margin-left: auto;
+    background: #fff3f0;
+    color: #E76F51;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .tag-rec .dot {
+    width: 8px; height: 8px;
+    background: #E76F51;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .camera-box {
+    width: 100%;
+    height: 200px;
+    background: #F2F7F6;
+    border: 1px solid #e0eded;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    color: #8DA49E;
+    font-size: 14px;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .camera-box .cam-icon { font-size: 36px; }
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .btn-action {
+    flex: 1;
+    height: 48px;
+    border: none;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn-play { background: #2A9D8F; color: #fff; }
+  .btn-save {
+    background: #F2F7F6;
+    color: #2A9D8F;
+    border: 1px solid #e0eded;
+  }
+  .section-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .text-box {
+    background: #fff;
+    border: 1px solid #e0eded;
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 16px;
+    min-height: 100px;
+    font-size: 14px;
+    color: #264653;
+    line-height: 1.7;
+  }
+  .desc-box {
+    background: #F2F7F6;
+    border: 1px solid #e0eded;
+    border-radius: 14px;
+    padding: 16px;
+    font-size: 13px;
+    color: #8DA49E;
+    line-height: 1.6;
+  }
+
+  /* ===== 历史记录页 ===== */
+  .history { padding: 12px 16px; }
+  .history .top-bar {
+    display: flex;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .back-btn {
+    width: 40px; height: 40px;
+    background: #fff;
+    border: 1px solid #e0eded;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 16px;
+    color: #264653;
+    margin-right: 14px;
+  }
+  .history .top-bar h3 {
+    font-size: 20px;
+    font-weight: 700;
+    flex: 1;
+  }
+  .history .count { font-size: 13px; color: #8DA49E; }
+  .record-card {
+    background: #fff;
+    border: 1px solid #e0eded;
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+    cursor: pointer;
+  }
+  .record-icon {
+    width: 48px; height: 48px;
+    background: #E8F6F3;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    margin-right: 14px;
+    flex-shrink: 0;
+  }
+  .record-info { flex: 1; }
+  .record-tags { display: flex; gap: 6px; margin-bottom: 6px; }
+  .record-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .record-time { font-size: 12px; color: #8DA49E; }
+  .record-arrow { color: #8DA49E; font-size: 18px; }
+
+  /* ===== 家长中心 ===== */
+  .parent { padding: 16px 20px; }
+  .parent .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  .parent .top-bar h3 { font-size: 22px; font-weight: 700; }
+  .settings-btn {
+    width: 40px; height: 40px;
+    background: #fff;
+    border: 1px solid #e0eded;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    color: #8DA49E;
+    cursor: pointer;
+  }
+  .user-card {
+    background: #fff;
+    border: 1px solid #e0eded;
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    margin-bottom: 28px;
+  }
+  .user-avatar {
+    width: 52px; height: 52px;
+    background: #E8F6F3;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    margin-right: 14px;
+    flex-shrink: 0;
+  }
+  .user-info { flex: 1; }
+  .user-info .name { font-size: 15px; font-weight: 600; }
+  .user-info .child { font-size: 13px; color: #8DA49E; margin-top: 4px; }
+  .add-btn {
+    background: #E8F6F3;
+    color: #2A9D8F;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .menu-section-label {
+    font-size: 15px;
+    font-weight: 600;
+    color: #8DA49E;
+    margin-bottom: 12px;
+  }
+  .menu-item {
+    background: #fff;
+    border: 1px solid #e0eded;
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+    cursor: pointer;
+  }
+  .menu-item .mi-icon {
+    width: 20px;
+    text-align: center;
+    color: #8DA49E;
+    font-size: 18px;
+    margin-right: 12px;
+  }
+  .menu-item .mi-label {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 500;
+    color: #264653;
+  }
+  .menu-item .mi-arrow { color: #8DA49E; font-size: 16px; }
+
+  /* ===== 底部导航 ===== */
+  .bottom-nav {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: #fff;
+    border-top: 1px solid #e0eded;
+    padding: 8px 8px 12px;
+    display: flex;
+    justify-content: space-around;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 12px;
+    cursor: pointer;
+    color: #8DA49E;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all .2s;
+  }
+  .nav-item.active {
+    background: #E8F6F3;
+    color: #2A9D8F;
+    font-weight: 600;
+  }
+  .nav-item .nav-icon { font-size: 20px; }
+
+  .color-strip {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 32px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .color-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #fff;
+    border: 1px solid #e0eded;
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #264653;
+  }
+  .color-dot {
+    width: 24px; height: 24px;
+    border-radius: 6px;
+    border: 1px solid rgba(0,0,0,.08);
+  }
+</style>
+</head>
+<body>
+
+<h1>WorldMate UI 预览</h1>
+<p class="subtitle">清新简约风 — 全部页面改造</p>
+
+<div class="color-strip">
+  <div class="color-chip"><div class="color-dot" style="background:#2A9D8F"></div>主色 #2A9D8F</div>
+  <div class="color-chip"><div class="color-dot" style="background:#FAFCFB"></div>背景 #FAFCFB</div>
+  <div class="color-chip"><div class="color-dot" style="background:#E8F6F3"></div>浅底 #E8F6F3</div>
+  <div class="color-chip"><div class="color-dot" style="background:#264653"></div>主文字 #264653</div>
+  <div class="color-chip"><div class="color-dot" style="background:#8DA49E"></div>副文字 #8DA49E</div>
+  <div class="color-chip"><div class="color-dot" style="background:#E0EDED"></div>边框 #E0EDED</div>
+</div>
+
+<div class="grid">
+
+  <!-- 登录页 -->
+  <div class="card">
+    <div class="card-label">1. 登录页 login_page.dart</div>
+    <div class="phone">
+      <div class="login">
+        <div class="icon-box">🧸</div>
+        <h2>欢迎回来</h2>
+        <p class="desc">登录 WorldMate 继续探索</p>
+        <div class="form-box">
+          <div class="input-group">
+            <label>账号</label>
+            <div class="input-wrap">
+              <span class="icon">👤</span>
+              <input class="input-field" placeholder="请输入账号" style="padding-left:38px" disabled>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>密码</label>
+            <div class="input-wrap">
+              <span class="icon">🔒</span>
+              <input class="input-field" type="password" placeholder="请输入密码" style="padding-left:38px" disabled>
+            </div>
+          </div>
+          <button class="btn-primary">登录</button>
+        </div>
+        <p class="bottom-link">还没有账号？ <a href="#">立即注册</a></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主页 -->
+  <div class="card">
+    <div class="card-label">2. 主页 home_page.dart</div>
+    <div class="phone">
+      <div class="home">
+        <div class="home-header">
+          <div class="child-info">
+            <div class="child-avatar">👶</div>
+            <div class="info">
+              <div class="label">孩子信息</div>
+              <div class="value">2-6岁/男</div>
+            </div>
+            <span class="arrow">›</span>
+          </div>
+          <div class="greeting-col">
+            <div class="greet">下午好</div>
+            <div class="history-btn">🕐 历史</div>
+          </div>
+        </div>
+        <h3>选择你的伙伴</h3>
+        <p class="section-desc">选一个喜欢的角色，开始讲故事吧</p>
+        <div class="ai-selector">
+          <div class="ai-chip active"><span class="emoji">🐼</span><span class="name">小熊猫</span></div>
+          <div class="ai-chip"><span class="emoji">🐱</span><span class="name">小猫咪</span></div>
+          <div class="ai-chip"><span class="emoji">🦸</span><span class="name">奥特曼</span></div>
+          <div class="ai-chip"><span class="emoji">🧽</span><span class="name">海绵宝宝</span></div>
+        </div>
+        <div class="preview-box">
+          <span class="placeholder-emoji">🐼</span>
+        </div>
+        <button class="btn-start">开始讲故事</button>
+      </div>
+      <!-- 底部导航 -->
+      <div class="bottom-nav">
+        <div class="nav-item active"><span class="nav-icon">🏠</span>主页</div>
+        <div class="nav-item"><span class="nav-icon">📖</span></div>
+        <div class="nav-item"><span class="nav-icon">👤</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 故事创建页 -->
+  <div class="card">
+    <div class="card-label">3. 故事创建页 story_create_page.dart</div>
+    <div class="phone">
+      <div class="story">
+        <div class="top-bar">
+          <div class="tag tag-green">🐼 花花熊猫</div>
+          <div class="tag tag-rec"><span class="dot"></span> 录制中</div>
+        </div>
+        <div class="camera-box">
+          <span class="cam-icon">📷</span>
+          <span>摄像头预览区</span>
+        </div>
+        <div class="btn-row">
+          <button class="btn-action btn-play">⏹ 停止</button>
+          <button class="btn-action btn-save">💾 保存</button>
+        </div>
+        <div class="section-title">故事内容</div>
+        <div class="text-box">
+          从前有一只可爱的小熊猫，住在一个被云雾环绕的山谷里。每天早上，它都会爬到最高的竹子上，看着太阳慢慢升起...
+        </div>
+        <div class="section-title">场景信息</div>
+        <div class="desc-box">
+          画面中可以看到一只毛绒玩具熊猫放在书桌上，背景是一面浅蓝色的墙壁，旁边有一些彩色铅笔和一本故事书。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 历史记录页 -->
+  <div class="card">
+    <div class="card-label">4. 历史记录页 history_page.dart</div>
+    <div class="phone">
+      <div class="history">
+        <div class="top-bar">
+          <div class="back-btn">←</div>
+          <h3>历史记录</h3>
+          <span class="count">3 条</span>
+        </div>
+        <div class="record-card">
+          <div class="record-icon">🐼</div>
+          <div class="record-info">
+            <div class="record-tags">
+              <span class="tag tag-gray" style="font-size:11px;padding:3px 8px">古代</span>
+              <span class="tag tag-green" style="font-size:11px;padding:3px 8px">花花熊猫</span>
+            </div>
+            <div class="record-title">从前有一只可爱的小熊猫...</div>
+            <div class="record-time">5月5日 14:30</div>
+          </div>
+          <span class="record-arrow">›</span>
+        </div>
+        <div class="record-card">
+          <div class="record-icon">🐱</div>
+          <div class="record-info">
+            <div class="record-tags">
+              <span class="tag tag-green" style="font-size:11px;padding:3px 8px">小咪咪</span>
+            </div>
+            <div class="record-title">小猫咪发现了一个神秘的...</div>
+            <div class="record-time">5月4日 09:15</div>
+          </div>
+          <span class="record-arrow">›</span>
+        </div>
+        <div class="record-card">
+          <div class="record-icon">🦸</div>
+          <div class="record-info">
+            <div class="record-tags">
+              <span class="tag tag-gray" style="font-size:11px;padding:3px 8px">奥特曼</span>
+              <span class="tag tag-green" style="font-size:11px;padding:3px 8px">奥特曼</span>
+            </div>
+            <div class="record-title">奥特曼飞到了一个遥远的...</div>
+            <div class="record-time">5月3日 20:45</div>
+          </div>
+          <span class="record-arrow">›</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 家长中心 -->
+  <div class="card">
+    <div class="card-label">5. 家长中心 parent_center_page.dart</div>
+    <div class="phone">
+      <div class="parent">
+        <div class="top-bar">
+          <h3>家长中心</h3>
+          <div class="settings-btn">⚙</div>
+        </div>
+        <div class="user-card">
+          <div class="user-avatar">👶</div>
+          <div class="user-info">
+            <div class="name">童心万象用户01</div>
+            <div class="child">大宝</div>
+          </div>
+          <button class="add-btn">+ 添加宝宝</button>
+        </div>
+        <div class="menu-section-label">使用记录</div>
+        <div class="menu-item"><span class="mi-icon">🕐</span><span class="mi-label">历史记录</span><span class="mi-arrow">›</span></div>
+        <div class="menu-item"><span class="mi-icon">☁️</span><span class="mi-label">自动缓存</span><span class="mi-arrow">›</span></div>
+        <div class="menu-item"><span class="mi-icon">📥</span><span class="mi-label">我的下载</span><span class="mi-arrow">›</span></div>
+        <div class="menu-item"><span class="mi-icon">❤️</span><span class="mi-label">我的收藏</span><span class="mi-arrow">›</span></div>
+        <div style="height:20px"></div>
+        <div class="menu-section-label">其它</div>
+        <div class="menu-item"><span class="mi-icon">🎧</span><span class="mi-label">帮助与反馈</span><span class="mi-arrow">›</span></div>
+        <div class="menu-item"><span class="mi-icon">👍</span><span class="mi-label">好评鼓励</span><span class="mi-arrow">›</span></div>
+        <div class="menu-item"><span class="mi-icon">🔒</span><span class="mi-label">隐私管理</span><span class="mi-arrow">›</span></div>
+      </div>
+      <div class="bottom-nav">
+        <div class="nav-item"><span class="nav-icon">🏠</span></div>
+        <div class="nav-item"><span class="nav-icon">📖</span></div>
+        <div class="nav-item active"><span class="nav-icon">👤</span>我的</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 对比说明 -->
+  <div class="card">
+    <div class="card-label">6. 与原版对比</div>
+    <div style="padding:24px">
+      <table style="width:100%;border-collapse:collapse;font-size:13px">
+        <tr style="background:#f7faf9">
+          <th style="text-align:left;padding:10px 12px;border-bottom:1px solid #e0eded;color:#8DA49E;font-weight:600">维度</th>
+          <th style="text-align:left;padding:10px 12px;border-bottom:1px solid #e0eded;color:#E76F51;font-weight:600">原版（梦幻紫粉）</th>
+          <th style="text-align:left;padding:10px 12px;border-bottom:1px solid #e0eded;color:#2A9D8F;font-weight:600">新版（清新简约）</th>
+        </tr>
+        <tr>
+          <td style="padding:10px 12px;border-bottom:1px solid #f0f4f3">背景</td>
+          <td style="padding:10px 12px;border-bottom:1px solid #f0f4f3">紫粉蓝四色渐变</td>
+          <td style="padding:10px 12px;border-bottom:1px solid #f0f4f3">纯白 #FAFCFB</td>
+        </tr>
+        <tr>
+          <td style="padding:10px 12px;border-bottom:1px solid #f0f4f3">主色</td>
+          <td style="padding:10px 12px;border-bottom:1px solid #f0f4f3">紫色 #5A2DA0</td>
+          <td style="padding:10px 12px;border-bottom:1px solid #f0f4f3">青绿 #2A9D8F</td>
+        </tr>
+        <tr>
+          <td style="padding:10px 12px;border-bottom:1px solid #f0f4f3">装饰</td>
+          <td style="padding:10px 12px;border-bottom:1px solid #f0f4f3">云朵、星星、气泡、emoji</td>
+          <td style="padding:10px 12px;border-bottom:1px solid #f0f4f3">无装饰，纯内容</td>
+        </tr>
+        <tr>
+          <td style="padding:10px 12px;border-bottom:1px solid #f0f4f3">阴影</td>
+          <td style="padding:10px 12px;border-bottom:1px solid #f0f4f3">大量多层阴影 + 光晕</td>
+          <td style="padding:10px 12px;border-bottom:1px solid #f0f4f3">无阴影，边框区分层次</td>
+        </tr>
+        <tr>
+          <td style="padding:10px 12px;border-bottom:1px solid #f0f4f3">按钮</td>
+          <td style="padding:10px 12px;border-bottom:1px solid #f0f4f3">渐变圆角 + shimmer 动画</td>
+          <td style="padding:10px 12px;border-bottom:1px solid #f0f4f3">纯色圆角，无动画</td>
+        </tr>
+        <tr>
+          <td style="padding:10px 12px;border-bottom:1px solid #f0f4f3">导航栏</td>
+          <td style="padding:10px 12px;border-bottom:1px solid #f0f4f3">渐变背景 + 图标+文字胶囊</td>
+          <td style="padding:10px 12px;border-bottom:1px solid #f0f4f3">白底分隔线 + 选中浅色背景</td>
+        </tr>
+        <tr>
+          <td style="padding:10px 12px">字体</td>
+          <td style="padding:10px 12px">Google Fonts (Nunito/Pacifico)</td>
+          <td style="padding:10px 12px">系统默认字体</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
