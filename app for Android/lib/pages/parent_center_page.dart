@@ -1,7 +1,7 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'history_page.dart';
 import 'placeholder_page.dart';
+import '../theme.dart';
 
 class ParentCenterPage extends StatefulWidget {
   const ParentCenterPage({Key? key}) : super(key: key);
@@ -10,542 +10,375 @@ class ParentCenterPage extends StatefulWidget {
   State<ParentCenterPage> createState() => _ParentCenterPageState();
 }
 
-class _ParentCenterPageState extends State<ParentCenterPage>
-    with TickerProviderStateMixin {
-  late AnimationController _shimmerController;
+class _ParentCenterPageState extends State<ParentCenterPage> with SingleTickerProviderStateMixin {
+  late AnimationController _fadeController;
+  late Animation<double> _fadeAnimation;
 
   @override
   void initState() {
     super.initState();
-    _shimmerController = AnimationController(
+    _fadeController = AnimationController(
+      duration: const Duration(milliseconds: 600),
       vsync: this,
-      duration: const Duration(seconds: 2),
-    )..repeat();
+    );
+
+    _fadeAnimation = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(
+      parent: _fadeController,
+      curve: Curves.easeInOut,
+    ));
+
+    _fadeController.forward();
   }
 
   @override
   void dispose() {
-    _shimmerController.dispose();
+    _fadeController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF0EAFF),
-      body: Stack(
+      backgroundColor: kBg,
+      body: SafeArea(
+        child: FadeTransition(
+          opacity: _fadeAnimation,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // 顶部栏
+                _buildTopBar(),
+                const SizedBox(height: 24),
+
+                // 用户卡片
+                _buildUserCard(),
+                const SizedBox(height: 28),
+
+                // 使用记录
+                _buildSectionHeader('使用记录', '📚'),
+                const SizedBox(height: 12),
+                _MenuItemRow(
+                  icon: Icons.history_rounded,
+                  emoji: '📖',
+                  title: '历史记录',
+                  subtitle: '查看精彩故事',
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const HistoryPage())),
+                ),
+                _MenuItemRow(
+                  icon: Icons.cloud_download_outlined,
+                  emoji: '☁️',
+                  title: '自动缓存',
+                  subtitle: '智能缓存故事',
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PlaceholderPage(title: '自动缓存'))),
+                ),
+                _MenuItemRow(
+                  icon: Icons.download_for_offline_outlined,
+                  emoji: '📥',
+                  title: '我的下载',
+                  subtitle: '离线故事库',
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PlaceholderPage(title: '我的下载'))),
+                ),
+                _MenuItemRow(
+                  icon: Icons.favorite_border_rounded,
+                  emoji: '❤️',
+                  title: '我的收藏',
+                  subtitle: '精选故事集',
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PlaceholderPage(title: '我的收藏'))),
+                ),
+
+                const SizedBox(height: 24),
+
+                // 其它
+                _buildSectionHeader('其它', '⚙️'),
+                const SizedBox(height: 12),
+                _MenuItemRow(
+                  icon: Icons.headphones_rounded,
+                  emoji: '🎧',
+                  title: '帮助与反馈',
+                  subtitle: '我们随时为您服务',
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PlaceholderPage(title: '帮助与反馈'))),
+                ),
+                _MenuItemRow(
+                  icon: Icons.thumb_up_outlined,
+                  emoji: '👍',
+                  title: '好评鼓励',
+                  subtitle: '给我们一个好评',
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PlaceholderPage(title: '好评鼓励'))),
+                ),
+                _MenuItemRow(
+                  icon: Icons.privacy_tip_outlined,
+                  emoji: '🔒',
+                  title: '隐私管理',
+                  subtitle: '保护您的隐私',
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PlaceholderPage(title: '隐私管理'))),
+                ),
+                _MenuItemRow(
+                  icon: Icons.school_outlined,
+                  emoji: '🎓',
+                  title: '加入用户大本营',
+                  subtitle: '与其他家长交流',
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PlaceholderPage(title: '加入用户大本营'))),
+                ),
+                _MenuItemRow(
+                  icon: Icons.share_outlined,
+                  emoji: '📤',
+                  title: '分享好友',
+                  subtitle: '邀请朋友一起玩',
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PlaceholderPage(title: '分享好友'))),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTopBar() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '家长中心',
+              style: kHeadingMedium,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              '管理您的账户和设置',
+              style: kBodySmall.copyWith(color: kTextSecondary),
+            ),
+          ],
+        ),
+        Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: kCardBg,
+            borderRadius: kRadiusMedium,
+            border: Border.all(color: kBorderLight),
+            boxShadow: kShadowSmall,
+          ),
+          child: const Icon(Icons.settings_rounded, color: kTextSecondary, size: 20),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildUserCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: kSunsetGradient,
+        borderRadius: kRadiusXLarge,
+        boxShadow: kShadowLarge,
+      ),
+      child: Row(
         children: [
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    Color(0xFFEDE0FF),
-                    Color(0xFFF8D6F0),
-                    Color(0xFFFFE4F4),
-                    Color(0xFFDFF0FF),
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  stops: [0.0, 0.35, 0.65, 1.0],
+          Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.2),
+              borderRadius: kRadiusLarge,
+              border: Border.all(color: Colors.white.withOpacity(0.3)),
+            ),
+            child: ClipRRect(
+              borderRadius: kRadiusLarge,
+              child: Image.asset(
+                'assets/child_avatar.png',
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => const Center(
+                  child: Text('👶', style: TextStyle(fontSize: 32)),
                 ),
               ),
             ),
           ),
-          const Positioned.fill(child: _CloudBubbleLayer()),
-          SafeArea(
-            child: SingleChildScrollView(
-              child: Column(
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  '童心万象用户01',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '大宝',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.white.withOpacity(0.8),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.2),
+                    borderRadius: kRadiusMedium,
+                    border: Border.all(color: Colors.white.withOpacity(0.3)),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text('✨', style: TextStyle(fontSize: 14)),
+                      SizedBox(width: 4),
+                      Text(
+                        'VIP 会员',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          GestureDetector(
+            onTap: () {},
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: kRadiusMedium,
+                boxShadow: kShadowSmall,
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 16,
-                      horizontal: 16,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          '家长中心',
-                          style: TextStyle(
-                            color: Color(0xFF5A2DA0),
-                            fontSize: 24,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 2,
-                          ),
-                        ),
-                        GestureDetector(
-                          onTap: () {},
-                          child: Container(
-                            width: 40,
-                            height: 40,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: const LinearGradient(
-                                colors: [Color(0xFFD0AEFF), Color(0xFFAAC4FF)],
-                              ),
-                              border: Border.all(
-                                color: Colors.white.withOpacity(0.7),
-                                width: 1.5,
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.purple.withOpacity(0.15),
-                                  blurRadius: 12,
-                                ),
-                              ],
-                            ),
-                            child: const Icon(
-                              Icons.settings,
-                              color: Colors.white,
-                              size: 20,
-                            ),
-                          ),
-                        ),
-                      ],
+                  Text('👶', style: TextStyle(fontSize: 16)),
+                  SizedBox(width: 4),
+                  Text(
+                    '添加宝宝',
+                    style: TextStyle(
+                      color: kPrimary,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-
-                  const SizedBox(height: 12),
-
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: _GlassCard(
-                      gradient: const LinearGradient(
-                        colors: [
-                          Color(0xFFD0AEFF),
-                          Color(0xFFAAC4FF),
-                          Color(0xFFC0EEFF),
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: 24,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 14,
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 56,
-                            height: 56,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: const LinearGradient(
-                                colors: [Color(0xFFE8CCFF), Color(0xFFBBD4FF)],
-                              ),
-                              border: Border.all(
-                                color: Colors.white.withOpacity(0.8),
-                                width: 2,
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.purple.withOpacity(0.2),
-                                  blurRadius: 12,
-                                ),
-                              ],
-                            ),
-                            child: ClipOval(
-                              child: Image.asset(
-                                'assets/child_avatar.png',
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => const Icon(
-                                  Icons.child_care,
-                                  color: Colors.white,
-                                  size: 28,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Text(
-                                  '童心万象用户01',
-                                  style: TextStyle(
-                                    color: Color(0xFF5A2DA0),
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                const Text(
-                                  '大宝',
-                                  style: TextStyle(
-                                    color: Color(0xFF7B4CBF),
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          GestureDetector(
-                            onTap: () {},
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 6,
-                              ),
-                              decoration: BoxDecoration(
-                                gradient: const LinearGradient(
-                                  colors: [
-                                    Color(0xFFFFB8E8),
-                                    Color(0xFFFFD0F0),
-                                  ],
-                                ),
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: Colors.white.withOpacity(0.7),
-                                  width: 1,
-                                ),
-                              ),
-                              child: const Text(
-                                '+ 添加宝宝',
-                                style: TextStyle(
-                                  color: Color(0xFFD946A6),
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 24),
-
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        '使用记录',
-                        style: TextStyle(
-                          color: const Color(0xFF5A2DA0),
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1,
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  _MenuItemRow(
-                    icon: Icons.history,
-                    iconColor: const Color(0xFF00BCD4),
-                    title: '历史记录',
-                    shimmerController: _shimmerController,
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const HistoryPage())),
-                  ),
-                  _MenuItemRow(
-                    icon: Icons.cloud_download,
-                    iconColor: const Color(0xFF4CAF50),
-                    title: '自动缓存',
-                    shimmerController: _shimmerController,
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PlaceholderPage(title: '自动缓存', color: Color(0xFF4CAF50)))),
-                  ),
-                  _MenuItemRow(
-                    icon: Icons.download_for_offline,
-                    iconColor: const Color(0xFFFF9800),
-                    title: '我的下载',
-                    shimmerController: _shimmerController,
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PlaceholderPage(title: '我的下载', color: Color(0xFFFF9800)))),
-                  ),
-                  _MenuItemRow(
-                    icon: Icons.favorite,
-                    iconColor: const Color(0xFFE91E63),
-                    title: '我的收藏',
-                    shimmerController: _shimmerController,
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PlaceholderPage(title: '我的收藏', color: Color(0xFFE91E63)))),
-                  ),
-
-                  const SizedBox(height: 24),
-
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        '其它',
-                        style: TextStyle(
-                          color: const Color(0xFF5A2DA0),
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1,
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  _MenuItemRow(
-                    icon: Icons.headphones,
-                    iconColor: const Color(0xFF9C27B0),
-                    title: '帮助与反馈',
-                    shimmerController: _shimmerController,
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PlaceholderPage(title: '帮助与反馈', color: Color(0xFF9C27B0)))),
-                  ),
-                  _MenuItemRow(
-                    icon: Icons.thumb_up,
-                    iconColor: const Color(0xFFE91E63),
-                    title: '好评鼓励',
-                    shimmerController: _shimmerController,
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PlaceholderPage(title: '好评鼓励', color: Color(0xFFE91E63)))),
-                  ),
-                  _MenuItemRow(
-                    icon: Icons.privacy_tip,
-                    iconColor: const Color(0xFF4CAF50),
-                    title: '隐私管理',
-                    shimmerController: _shimmerController,
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PlaceholderPage(title: '隐私管理', color: Color(0xFF4CAF50)))),
-                  ),
-                  _MenuItemRow(
-                    icon: Icons.school,
-                    iconColor: const Color(0xFFFF9800),
-                    title: '加入用户大本营',
-                    shimmerController: _shimmerController,
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PlaceholderPage(title: '加入用户大本营', color: Color(0xFFFF9800)))),
-                  ),
-                  _MenuItemRow(
-                    icon: Icons.share,
-                    iconColor: const Color(0xFF00BCD4),
-                    title: '分享好友',
-                    shimmerController: _shimmerController,
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PlaceholderPage(title: '分享好友', color: Color(0xFF00BCD4)))),
-                  ),
-
-                  const SizedBox(height: 100),
                 ],
               ),
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildSectionHeader(String title, String emoji) {
+    return Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: kAccentLight,
+            borderRadius: kRadiusMedium,
+            border: Border.all(color: kAccent.withOpacity(0.3)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(emoji, style: const TextStyle(fontSize: 14)),
+              const SizedBox(width: 4),
+              Text(
+                title,
+                style: kLabelMedium.copyWith(color: kSecondary),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
 
 class _MenuItemRow extends StatelessWidget {
   final IconData icon;
-  final Color iconColor;
+  final String emoji;
   final String title;
-  final AnimationController shimmerController;
+  final String subtitle;
   final VoidCallback? onTap;
 
   const _MenuItemRow({
     required this.icon,
-    required this.iconColor,
+    required this.emoji,
     required this.title,
-    required this.shimmerController,
+    required this.subtitle,
     this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: shimmerController,
-      builder: (_, __) {
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: GestureDetector(
-            onTap: onTap,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    const Color(0xFFE8D8FF).withOpacity(0.6),
-                    const Color(0xFFC8DAFF).withOpacity(0.6),
-                  ],
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(
+            color: kCardBg,
+            borderRadius: kRadiusLarge,
+            border: Border.all(color: kBorderLight),
+            boxShadow: kShadowSmall,
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: kSurfaceLight,
+                  borderRadius: kRadiusMedium,
                 ),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: Colors.white.withOpacity(0.65),
-                  width: 1.2,
+                child: Center(
+                  child: Text(emoji, style: const TextStyle(fontSize: 20)),
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.purple.withOpacity(0.08),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                  BoxShadow(
-                    color: Colors.white.withOpacity(0.4),
-                    blurRadius: 6,
-                    offset: const Offset(-1, -1),
-                  ),
-                ],
               ),
-              child: Stack(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(16),
-                    child: CustomPaint(
-                      size: const Size(double.infinity, 48),
-                      painter: _ShimmerOverlayPainter(
-                        shimmerValue: shimmerController.value,
-                      ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: kLabelLarge,
                     ),
-                  ),
-                  Row(
-                    children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: iconColor.withOpacity(0.2),
-                          border: Border.all(
-                            color: iconColor.withOpacity(0.5),
-                            width: 1.5,
-                          ),
-                        ),
-                        child: Icon(icon, color: iconColor, size: 20),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          title,
-                          style: const TextStyle(
-                            color: Color(0xFF5A2DA0),
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      const Icon(
-                        Icons.chevron_right,
-                        color: Color(0xFF7B4CBF),
-                        size: 20,
-                      ),
-                    ],
-                  ),
-                ],
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: kBodySmall.copyWith(color: kTextLight),
+                    ),
+                  ],
+                ),
               ),
-            ),
+              Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: kSurfaceLight,
+                  borderRadius: kRadiusSmall,
+                ),
+                child: const Icon(Icons.chevron_right_rounded, color: kTextSecondary, size: 18),
+              ),
+            ],
           ),
-        );
-      },
-    );
-  }
-}
-
-class _GlassCard extends StatelessWidget {
-  final Widget child;
-  final LinearGradient gradient;
-  final double borderRadius;
-  final EdgeInsets padding;
-
-  const _GlassCard({
-    required this.child,
-    required this.gradient,
-    this.borderRadius = 24,
-    this.padding = const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: padding,
-      decoration: BoxDecoration(
-        gradient: gradient,
-        borderRadius: BorderRadius.circular(borderRadius),
-        border: Border.all(color: Colors.white.withOpacity(0.75), width: 1.5),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.purple.withOpacity(0.12),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-          BoxShadow(
-            color: Colors.white.withOpacity(0.55),
-            blurRadius: 8,
-            offset: const Offset(-2, -2),
-          ),
-        ],
+        ),
       ),
-      child: child,
     );
   }
-}
-
-class _CloudBubbleLayer extends StatelessWidget {
-  const _CloudBubbleLayer();
-  @override
-  Widget build(BuildContext context) {
-    return CustomPaint(painter: _BubblePainter());
-  }
-}
-
-class _BubblePainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..style = PaintingStyle.fill;
-    final bubbles = [
-      [0.08, 0.72, 80.0, 0xFFE8D8FF],
-      [0.85, 0.82, 60.0, 0xFFF5D6F8],
-      [0.55, 0.88, 100.0, 0xFFDCEEFF],
-      [0.20, 0.92, 50.0, 0xFFFFE0F5],
-      [0.70, 0.70, 40.0, 0xFFE8D8FF],
-      [0.40, 0.78, 70.0, 0xFFD8F0FF],
-    ];
-    for (final b in bubbles) {
-      paint.color = Color((b[3] as double).toInt()).withOpacity(0.45);
-      canvas.drawCircle(
-        Offset(size.width * (b[0] as double), size.height * (b[1] as double)),
-        b[2] as double,
-        paint,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
-}
-
-class _ShimmerOverlayPainter extends CustomPainter {
-  final double shimmerValue;
-  _ShimmerOverlayPainter({required this.shimmerValue});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..shader = LinearGradient(
-        colors: [
-          Colors.white.withOpacity(0.0),
-          Colors.white.withOpacity(0.25),
-          Colors.white.withOpacity(0.0),
-        ],
-        stops: const [0.0, 0.5, 1.0],
-        begin: Alignment(-1.5 + shimmerValue * 3, -0.5),
-        end: Alignment(-0.5 + shimmerValue * 3, 0.5),
-      ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
-    canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), paint);
-
-    final sparkPaint = Paint()..color = Colors.white.withOpacity(0.4);
-    final rng = math.Random(7);
-    for (int i = 0; i < 8; i++) {
-      canvas.drawCircle(
-        Offset(rng.nextDouble() * size.width, rng.nextDouble() * size.height),
-        rng.nextDouble() * 1.5 + 0.3,
-        sparkPaint,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_ShimmerOverlayPainter old) =>
-      old.shimmerValue != shimmerValue;
 }

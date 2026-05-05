@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../theme.dart';
 
-// ─── Story history model ───────────────────────────────────────────────────────
+// --- Story history model ---
 class StoryRecord {
   final String title;
   final String type;
@@ -36,7 +36,7 @@ class StoryRecord {
       );
 }
 
-// ─── Persistent history store ──────────────────────────────────────────────────
+// --- Persistent history store ---
 class StoryHistory {
   StoryHistory._();
   static final StoryHistory instance = StoryHistory._();
@@ -73,7 +73,7 @@ class StoryHistory {
   bool get isEmpty => records.isEmpty;
 }
 
-// ─── History Page ──────────────────────────────────────────────────────────────
+// --- History Page ---
 class HistoryPage extends StatefulWidget {
   const HistoryPage({super.key});
 
@@ -81,567 +81,733 @@ class HistoryPage extends StatefulWidget {
   State<HistoryPage> createState() => _HistoryPageState();
 }
 
-class _HistoryPageState extends State<HistoryPage> {
+class _HistoryPageState extends State<HistoryPage> with TickerProviderStateMixin {
   bool _loaded = false;
+  late AnimationController _fadeController;
+  late Animation<double> _fadeAnimation;
 
   @override
   void initState() {
     super.initState();
+    _fadeController = AnimationController(
+      duration: const Duration(milliseconds: 600),
+      vsync: this,
+    );
+
+    _fadeAnimation = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(
+      parent: _fadeController,
+      curve: Curves.easeInOut,
+    ));
+
     _ensureLoaded();
+  }
+
+  @override
+  void dispose() {
+    _fadeController.dispose();
+    super.dispose();
   }
 
   Future<void> _ensureLoaded() async {
     await StoryHistory.instance.loadForUser('Sarah Hessy');
-    if (mounted) setState(() => _loaded = true);
+    if (mounted) {
+      setState(() => _loaded = true);
+      _fadeController.forward();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     if (!_loaded) {
-      return const Scaffold(
-        backgroundColor: Colors.white,
-        body: Center(child: CircularProgressIndicator(color: Color(0xFF9E85FF))),
-      );
-    }
-    final records = StoryHistory.instance.records;
-    final hasRecords = records.isNotEmpty;
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: Stack(children: [
-        _bg(),
-        _decor(),
-        SafeArea(
-          child: Column(children: [
-            _appBar(context),
-            Expanded(child: hasRecords ? _recordList(records, context) : _emptyState()),
-          ]),
-        ),
-      ]),
-    );
-  }
-
-  Widget _bg() => Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFFF7F1FF), Color(0xFFFFF7FC), Colors.white],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-        ),
-      );
-
-  Widget _decor() {
-    Widget e(String emo, double s, double l, double t, double o) => Positioned(
-          left: l,
-          top: t,
-          child: IgnorePointer(
-              child: Opacity(opacity: o, child: Text(emo, style: TextStyle(fontSize: s)))));
-    return Stack(children: [
-      e('✨', 18, 12, 80, .38),  e('💗', 14, 330, 110, .28), e('⭐', 13, 60, 160, .26),
-      e('🐾', 16, 8, 220, .30),  e('✨', 14, 318, 270, .28), e('💗', 13, 30, 340, .26),
-      e('⭐', 13, 298, 400, .26), e('🐾', 15, 10, 460, .28), e('✨', 13, 310, 520, .26),
-      e('💗', 13, 44, 580, .26), e('⭐', 12, 290, 640, .24), e('🐾', 14, 16, 700, .26),
-    ]);
-  }
-
-  Widget _appBar(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-        child: Row(children: [
-          GestureDetector(
-            onTap: () => Navigator.pop(context),
-            child: Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                    colors: [Color(0xFFBFA8FF), Color(0xFF9E85FF)]),
-                borderRadius: BorderRadius.circular(14),
-                boxShadow: [
-                  BoxShadow(
-                      color: const Color(0xFF9E85FF).withOpacity(.3),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4))
-                ],
-              ),
-              child: const Icon(Icons.arrow_back_ios_new_rounded,
-                  color: Colors.white, size: 18),
-            ),
-          ),
-          const SizedBox(width: 14),
-          Text('历史记录',
-              style: GoogleFonts.nunito(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w900,
-                  color: const Color(0xFF3D3D3D))),
-          const Spacer(),
-          Container(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-                color: const Color(0xFFEDE3FF),
-                borderRadius: BorderRadius.circular(14)),
-            child: Row(children: [
-              const Icon(Icons.auto_stories_rounded,
-                  size: 14, color: Color(0xFF9E85FF)),
-              const SizedBox(width: 5),
-              Text('童心万象',
-                  style: GoogleFonts.pacifico(
-                      fontSize: 12, color: const Color(0xFF9E85FF))),
-            ]),
-          ),
-        ]),
-      );
-
-  Widget _emptyState() => Center(
-        child: Column(
+      return Scaffold(
+        backgroundColor: kBg,
+        body: Center(
+          child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
-                width: 140,
-                height: 140,
+                width: 80,
+                height: 80,
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                      colors: [Color(0xFFEDE3FF), Color(0xFFDACCFF)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight),
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                        color: const Color(0xFFB69DFF).withOpacity(.25),
-                        blurRadius: 24,
-                        offset: const Offset(0, 8))
-                  ],
+                  gradient: kPrimaryGradient,
+                  borderRadius: kRadiusXLarge,
+                  boxShadow: kShadowMedium,
                 ),
                 child: const Center(
-                    child: Text('📖', style: TextStyle(fontSize: 56))),
-              ),
-              const SizedBox(height: 28),
-              Text('还没有故事记录',
-                  style: GoogleFonts.nunito(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w900,
-                      color: const Color(0xFF6D5DA8))),
-              const SizedBox(height: 10),
-              Text('点击首页「童心万象」\n开启你的第一个故事吧 ✨',
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.nunito(
-                      fontSize: 14,
-                      color: Colors.grey.shade500,
-                      height: 1.7)),
-              const SizedBox(height: 32),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 28, vertical: 6),
-                decoration: BoxDecoration(
-                    border: Border.all(
-                        color: const Color(0xFFCCB8FF), width: 1.5),
-                    borderRadius: BorderRadius.circular(20)),
-                child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Text('✨', style: TextStyle(fontSize: 14)),
-                      const SizedBox(width: 6),
-                      Text('等待记录',
-                          style: GoogleFonts.nunito(
-                              fontSize: 13,
-                              color: const Color(0xFF9E85FF),
-                              fontWeight: FontWeight.w700)),
-                    ]),
-              ),
-            ]),
-      );
-
-  Widget _recordList(List<StoryRecord> records, BuildContext context) => ListView.separated(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-        itemCount: records.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 14),
-        itemBuilder: (_, i) => _recordCard(records[i], context),
-      );
-
-  String _typeImage(String type) {
-    if (type == '奥特曼') return 'assets/ultraman.png';
-    return 'assets/古代.png';
-  }
-
-  Widget _recordCard(StoryRecord r, BuildContext context) {
-    final h = r.time.hour.toString().padLeft(2, '0');
-    final m = r.time.minute.toString().padLeft(2, '0');
-    final timeStr = '$h:$m';
-    final dateStr = '${r.time.month}月${r.time.day}日';
-    final isWarm = r.type != '奥特曼';
-    return GestureDetector(
-      onTap: () => Navigator.push(context,
-          MaterialPageRoute(builder: (_) => _StoryDetailPage(record: r))),
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: const Color(0xFFE7D9FF), width: 1.4),
-          boxShadow: [
-            BoxShadow(
-                color: const Color(0xFFCCB8FF).withOpacity(.18),
-                blurRadius: 18,
-                offset: const Offset(0, 6))
-          ],
-        ),
-        child: Row(children: [
-          // 左侧：低年龄段只显示宠物图，高年龄段显示宠物+类型两格
-          ClipRRect(
-            borderRadius:
-                const BorderRadius.horizontal(left: Radius.circular(23)),
-            child: SizedBox(
-              width: 120,
-              height: 110,
-              child: r.type.isEmpty
-                  ? Container(
-                      decoration: const BoxDecoration(
-                        gradient: LinearGradient(
-                            colors: [Color(0xFFFFF4E5), Color(0xFFFFE4C4)]),
-                      ),
-                      child: Center(
-                        child: Image.asset(r.imageAsset, height: 72,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) =>
-                                const Text('🐾', style: TextStyle(fontSize: 32))),
-                      ),
-                    )
-                  : Row(children: [
-                      Expanded(
-                        child: Container(
-                          decoration: const BoxDecoration(
-                            gradient: LinearGradient(
-                                colors: [Color(0xFFFFF4E5), Color(0xFFFFE4C4)]),
-                          ),
-                          child: Center(
-                            child: Image.asset(r.imageAsset, height: 62,
-                                fit: BoxFit.contain,
-                                errorBuilder: (_, __, ___) =>
-                                    const Text('🐾', style: TextStyle(fontSize: 26))),
-                          ),
-                        ),
-                      ),
-                      Container(width: 1, color: Colors.white.withOpacity(.7)),
-                      Expanded(
-                        child: Container(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                                colors: isWarm
-                                    ? [const Color(0xFFFFF8EE), const Color(0xFFFFEDD0)]
-                                    : [const Color(0xFFEFF6FF), const Color(0xFFDCEFFF)]),
-                          ),
-                          child: Center(
-                            child: Image.asset(_typeImage(r.type), height: 62,
-                                fit: BoxFit.contain,
-                                errorBuilder: (_, __, ___) =>
-                                    const Text('📖', style: TextStyle(fontSize: 26))),
-                          ),
-                        ),
-                      ),
-                    ]),
-            ),
-          ),
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-            child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(children: [
-                    if (r.type.isNotEmpty) ...[
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(
-                            gradient: const LinearGradient(colors: [
-                              Color(0xFFBFA8FF),
-                              Color(0xFF9E85FF)
-                            ]),
-                            borderRadius: BorderRadius.circular(10)),
-                        child: Text(r.type,
-                            style: GoogleFonts.nunito(
-                                fontSize: 11,
-                                color: Colors.white,
-                                fontWeight: FontWeight.w800)),
-                      ),
-                      const SizedBox(width: 6),
-                    ],
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                          color: const Color(0xFFFFF0F7),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                              color: const Color(0xFFFFB6D9), width: 1)),
-                      child: Text(r.animal,
-                          style: GoogleFonts.nunito(
-                              fontSize: 11,
-                              color: const Color(0xFFFF8EC4),
-                              fontWeight: FontWeight.w800)),
-                    ),
-                  ]),
-                  const SizedBox(height: 8),
-                  Text(r.title,
-                      style: GoogleFonts.nunito(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w900,
-                          color: const Color(0xFF3D3D3D))),
-                  const SizedBox(height: 6),
-                  Row(children: [
-                    Icon(Icons.access_time_rounded,
-                        size: 12, color: Colors.grey.shade400),
-                    const SizedBox(width: 4),
-                    Text('\$dateStr  \$timeStr',
-                        style: GoogleFonts.nunito(
-                            fontSize: 12, color: Colors.grey.shade400)),
-                  ]),
-                ]),
-          ),
-        ),
-          GestureDetector(
-            onTap: () => Navigator.push(context,
-                MaterialPageRoute(builder: (_) => _StoryDetailPage(record: r))),
-            child: Container(
-              width: 30,
-              height: 30,
-              decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                      colors: [Color(0xFFBFA8FF), Color(0xFF9E85FF)]),
-                  borderRadius: BorderRadius.circular(10),
-                  boxShadow: [
-                    BoxShadow(
-                        color: const Color(0xFF9E85FF).withOpacity(.3),
-                        blurRadius: 6,
-                        offset: const Offset(0, 3))
-                  ]),
-              child: const Icon(Icons.arrow_forward_ios_rounded,
-                  size: 13, color: Colors.white),
-            ),
-          ),
-        ]),
-      ),
-    );
-  }
-}
-
-// ─── Story Detail Page ────────────────────────────────────────────────────────
-class _StoryDetailPage extends StatelessWidget {
-  final StoryRecord record;
-  const _StoryDetailPage({required this.record});
-
-  String _typeImage(String type) {
-    if (type == '奥特曼') return 'assets/ultraman.png';
-    return 'assets/古代.png';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final isWarm = record.type != '奥特曼';
-    final h = record.time.hour.toString().padLeft(2, '0');
-    final m = record.time.minute.toString().padLeft(2, '0');
-    return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFFF0E8FF), Color(0xFFFFF4FB), Colors.white],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-        ),
-        child: SafeArea(
-          child: Column(
-            children: [
-              // 顶部导航栏
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                child: Row(
-                  children: [
-                    GestureDetector(
-                      onTap: () => Navigator.pop(context),
-                      child: Container(
-                        width: 40, height: 40,
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                              colors: [Color(0xFFBFA8FF), Color(0xFF9E85FF)]),
-                          borderRadius: BorderRadius.circular(14),
-                          boxShadow: [BoxShadow(
-                              color: const Color(0xFF9E85FF).withOpacity(.3),
-                              blurRadius: 10,
-                              offset: const Offset(0, 4))],
-                        ),
-                        child: const Icon(Icons.arrow_back_ios_new_rounded,
-                            color: Colors.white, size: 18),
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Text('故事详情',
-                        style: GoogleFonts.nunito(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w900,
-                            color: const Color(0xFF3D3D3D))),
-                  ],
+                  child: Text('📚', style: TextStyle(fontSize: 40)),
                 ),
               ),
               const SizedBox(height: 24),
-              // 动物 + 类型 大图卡
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Container(
-                  height: 200,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(28),
-                    border: Border.all(color: const Color(0xFFE7D9FF), width: 1.4),
-                    boxShadow: [BoxShadow(
-                        color: const Color(0xFFCCB8FF).withOpacity(.2),
-                        blurRadius: 20,
-                        offset: const Offset(0, 8))],
+              Text(
+                '正在加载故事...',
+                style: kBodyLarge.copyWith(color: kTextSecondary),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    final records = StoryHistory.instance.records;
+    return Scaffold(
+      backgroundColor: kBg,
+      body: SafeArea(
+        child: Column(
+          children: [
+            // 顶部栏
+            _buildTopBar(records.length),
+            Expanded(
+              child: records.isNotEmpty
+                  ? _recordList(records)
+                  : _emptyState(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTopBar(int count) {
+    return FadeTransition(
+      opacity: _fadeAnimation,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+        child: Row(
+          children: [
+            GestureDetector(
+              onTap: () => Navigator.pop(context),
+              child: Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: kCardBg,
+                  borderRadius: kRadiusMedium,
+                  border: Border.all(color: kBorderLight),
+                  boxShadow: kShadowSmall,
+                ),
+                child: const Icon(Icons.arrow_back_ios_new_rounded, color: kTextPrimary, size: 18),
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '历史记录',
+                    style: kHeadingSmall,
                   ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(27),
-                    child: record.type.isEmpty
-                        ? Container(
-                            decoration: const BoxDecoration(
-                              gradient: LinearGradient(
-                                  colors: [Color(0xFFFFF4E5), Color(0xFFFFE4C4)]),
-                            ),
-                            child: Center(
-                              child: Image.asset(record.imageAsset,
-                                  height: 140,
-                                  fit: BoxFit.contain,
-                                  errorBuilder: (_, __, ___) => const Text(
-                                      '🐾',
-                                      style: TextStyle(fontSize: 64))),
-                            ),
-                          )
-                        : Row(
+                  Text(
+                    '$count 个精彩故事',
+                    style: kBodySmall.copyWith(color: kTextSecondary),
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: kAccentLight,
+                borderRadius: kRadiusMedium,
+                border: Border.all(color: kAccent.withOpacity(0.3)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('📖', style: TextStyle(fontSize: 14)),
+                  const SizedBox(width: 4),
+                  Text(
+                    '$count',
+                    style: kLabelMedium.copyWith(color: kSecondary),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _emptyState() {
+    return FadeTransition(
+      opacity: _fadeAnimation,
+      child: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 100,
+              height: 100,
+              decoration: BoxDecoration(
+                gradient: kWarmGradient,
+                borderRadius: kRadiusXLarge,
+                boxShadow: kShadowMedium,
+              ),
+              child: const Center(
+                child: Text('📖', style: TextStyle(fontSize: 50)),
+              ),
+            ),
+            const SizedBox(height: 24),
+            Text(
+              '还没有故事记录',
+              style: kHeadingSmall,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '去首页开始你的第一个故事吧~',
+              style: kBodyMedium.copyWith(color: kTextSecondary),
+            ),
+            const SizedBox(height: 32),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              decoration: BoxDecoration(
+                gradient: kPrimaryGradient,
+                borderRadius: kRadiusLarge,
+                boxShadow: kShadowMedium,
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('🚀', style: TextStyle(fontSize: 18)),
+                  SizedBox(width: 8),
+                  Text(
+                    '开始冒险',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _recordList(List<StoryRecord> records) {
+    return FadeTransition(
+      opacity: _fadeAnimation,
+      child: ListView.separated(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        itemCount: records.length,
+        separatorBuilder: (_, __) => const SizedBox(height: 12),
+        itemBuilder: (_, i) => _recordCard(records[i], i),
+      ),
+    );
+  }
+
+  Widget _recordCard(StoryRecord r, int index) {
+    final h = r.time.hour.toString().padLeft(2, '0');
+    final m = r.time.minute.toString().padLeft(2, '0');
+    final dateStr = '${r.time.month}月${r.time.day}日';
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0.0, end: 1.0),
+      duration: Duration(milliseconds: 400 + (index * 100)),
+      curve: Curves.easeOutCubic,
+      builder: (context, value, child) {
+        return Transform.translate(
+          offset: Offset(0, 20 * (1 - value)),
+          child: Opacity(
+            opacity: value,
+            child: child,
+          ),
+        );
+      },
+      child: GestureDetector(
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => StoryDetailPage(record: r)),
+        ),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: kCardBg,
+            borderRadius: kRadiusLarge,
+            border: Border.all(color: kBorderLight),
+            boxShadow: kShadowSmall,
+          ),
+          child: Row(
+            children: [
+              // 左侧图标
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  gradient: kWarmGradient,
+                  borderRadius: kRadiusMedium,
+                  boxShadow: kShadowSmall,
+                ),
+                child: ClipRRect(
+                  borderRadius: kRadiusMedium,
+                  child: Image.asset(
+                    r.imageAsset,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => const Center(
+                      child: Text('🧸', style: TextStyle(fontSize: 28)),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 14),
+
+              // 中间信息
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
                       children: [
-                        Expanded(
-                          child: Container(
-                            decoration: const BoxDecoration(
-                              gradient: LinearGradient(
-                                  colors: [Color(0xFFFFF4E5), Color(0xFFFFE4C4)]),
+                        if (r.type.isNotEmpty) ...[
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: kAccentLight,
+                              borderRadius: kRadiusSmall,
+                              border: Border.all(color: kAccent.withOpacity(0.3)),
                             ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Image.asset(record.imageAsset,
-                                    height: 100,
-                                    fit: BoxFit.contain,
-                                    errorBuilder: (_, __, ___) => const Text(
-                                        '🐾',
-                                        style: TextStyle(fontSize: 48))),
-                                const SizedBox(height: 8),
-                                Text(record.animal,
-                                    style: GoogleFonts.nunito(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w800,
-                                        color: const Color(0xFFFF8C3A))),
-                              ],
+                            child: Text(
+                              r.type,
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: kSecondary,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
-                        ),
-                        Container(width: 1.5, color: Colors.white.withOpacity(.8)),
-                        Expanded(
-                          child: Container(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                  colors: isWarm
-                                      ? [const Color(0xFFFFF8EE), const Color(0xFFFFEDD0)]
-                                      : [const Color(0xFFEFF6FF), const Color(0xFFDCEFFF)]),
-                            ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Image.asset(_typeImage(record.type),
-                                    height: 100,
-                                    fit: BoxFit.contain,
-                                    errorBuilder: (_, __, ___) => const Text(
-                                        '📖',
-                                        style: TextStyle(fontSize: 48))),
-                                const SizedBox(height: 8),
-                                Text(record.type,
-                                    style: GoogleFonts.nunito(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w800,
-                                        color: isWarm
-                                            ? const Color(0xFFFF8C3A)
-                                            : const Color(0xFF3A7FE0))),
-                              ],
+                          const SizedBox(width: 6),
+                        ],
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: kPrimaryLight,
+                            borderRadius: kRadiusSmall,
+                          ),
+                          child: Text(
+                            r.animal,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: kPrimary,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
                       ],
                     ),
-                  ),
+                    const SizedBox(height: 8),
+                    Text(
+                      r.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: kLabelLarge,
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        Icon(Icons.access_time_rounded, size: 12, color: kTextLight),
+                        const SizedBox(width: 4),
+                        Text(
+                          '$dateStr $h:$m',
+                          style: kBodySmall.copyWith(color: kTextLight),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 24),
-              // 故事信息卡
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: const Color(0xFFE7D9FF), width: 1.4),
-                    boxShadow: [BoxShadow(
-                        color: const Color(0xFFCCB8FF).withOpacity(.15),
-                        blurRadius: 16,
-                        offset: const Offset(0, 6))],
-                  ),
+
+              Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: kSurfaceLight,
+                  borderRadius: kRadiusSmall,
+                ),
+                child: const Icon(Icons.chevron_right_rounded, color: kTextSecondary, size: 20),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// --- Story Detail Page ---
+class StoryDetailPage extends StatefulWidget {
+  final StoryRecord record;
+  const StoryDetailPage({super.key, required this.record});
+
+  @override
+  State<StoryDetailPage> createState() => _StoryDetailPageState();
+}
+
+class _StoryDetailPageState extends State<StoryDetailPage> with SingleTickerProviderStateMixin {
+  late AnimationController _fadeController;
+  late Animation<double> _fadeAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _fadeController = AnimationController(
+      duration: const Duration(milliseconds: 600),
+      vsync: this,
+    );
+
+    _fadeAnimation = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(
+      parent: _fadeController,
+      curve: Curves.easeInOut,
+    ));
+
+    _fadeController.forward();
+  }
+
+  @override
+  void dispose() {
+    _fadeController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final r = widget.record;
+    final h = r.time.hour.toString().padLeft(2, '0');
+    final m = r.time.minute.toString().padLeft(2, '0');
+    final dateStr = '${r.time.year}年${r.time.month}月${r.time.day}日 $h:$m';
+
+    return Scaffold(
+      backgroundColor: kBg,
+      body: SafeArea(
+        child: Column(
+          children: [
+            // 顶部栏
+            _buildTopBar(),
+            Expanded(
+              child: FadeTransition(
+                opacity: _fadeAnimation,
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                  colors: [Color(0xFFBFA8FF), Color(0xFF9E85FF)]),
-                              borderRadius: BorderRadius.circular(10)),
-                          child: Text(record.type,
-                              style: GoogleFonts.nunito(
-                                  fontSize: 12, color: Colors.white, fontWeight: FontWeight.w800)),
-                        ),
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                              color: const Color(0xFFFFF0F7),
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: const Color(0xFFFFB6D9), width: 1)),
-                          child: Text(record.animal,
-                              style: GoogleFonts.nunito(
-                                  fontSize: 12,
-                                  color: const Color(0xFFFF8EC4),
-                                  fontWeight: FontWeight.w800)),
-                        ),
-                      ]),
-                      const SizedBox(height: 14),
-                      Text(record.title,
-                          style: GoogleFonts.nunito(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w900,
-                              color: const Color(0xFF3D3D3D))),
+                      // 角色图片
+                      _buildCharacterImage(r),
+                      const SizedBox(height: 20),
+
+                      // 标签
+                      _buildTags(r),
+                      const SizedBox(height: 16),
+
+                      // 标题
+                      Text(
+                        r.title,
+                        style: kHeadingMedium.copyWith(height: 1.4),
+                      ),
                       const SizedBox(height: 12),
-                      Row(children: [
-                        Icon(Icons.calendar_today_rounded,
-                            size: 14, color: Colors.grey.shade400),
-                        const SizedBox(width: 6),
-                        Text(
-                            '${record.time.year}年${record.time.month}月${record.time.day}日  $h:$m',
-                            style: GoogleFonts.nunito(
-                                fontSize: 13, color: Colors.grey.shade500)),
-                      ]),
+
+                      // 时间
+                      _buildTimeInfo(dateStr),
+                      const SizedBox(height: 24),
+
+                      // 故事内容
+                      _buildStoryContent(),
                     ],
                   ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTopBar() {
+    return FadeTransition(
+      opacity: _fadeAnimation,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+        child: Row(
+          children: [
+            GestureDetector(
+              onTap: () => Navigator.pop(context),
+              child: Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: kCardBg,
+                  borderRadius: kRadiusMedium,
+                  border: Border.all(color: kBorderLight),
+                  boxShadow: kShadowSmall,
+                ),
+                child: const Icon(Icons.arrow_back_ios_new_rounded, color: kTextPrimary, size: 18),
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                '故事详情',
+                style: kHeadingSmall,
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: kPrimaryLight,
+                borderRadius: kRadiusMedium,
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('📖', style: TextStyle(fontSize: 14)),
+                  SizedBox(width: 4),
+                  Text(
+                    '详情',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: kPrimary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCharacterImage(StoryRecord r) {
+    return Container(
+      width: double.infinity,
+      height: 220,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            kPrimaryLight,
+            kSecondaryLight,
+            kAccentLight,
+          ],
+        ),
+        borderRadius: kRadiusXLarge,
+        border: Border.all(color: kBorderLight),
+        boxShadow: kShadowLarge,
+      ),
+      child: Stack(
+        children: [
+          // 装饰元素
+          Positioned(
+            top: 20,
+            left: 20,
+            child: Text(
+              '✨',
+              style: TextStyle(
+                fontSize: 20,
+                color: kAccent.withOpacity(0.6),
+              ),
+            ),
+          ),
+          Positioned(
+            top: 30,
+            right: 30,
+            child: Text(
+              '⭐',
+              style: TextStyle(
+                fontSize: 16,
+                color: kPrimary.withOpacity(0.6),
+              ),
+            ),
+          ),
+          Positioned(
+            bottom: 25,
+            left: 30,
+            child: Text(
+              '💫',
+              style: TextStyle(
+                fontSize: 18,
+                color: kSecondary.withOpacity(0.6),
+              ),
+            ),
+          ),
+
+          // 主图
+          Center(
+            child: Container(
+              width: 160,
+              height: 160,
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.9),
+                borderRadius: kRadiusXLarge,
+                boxShadow: kShadowMedium,
+              ),
+              child: ClipRRect(
+                borderRadius: kRadiusXLarge,
+                child: Image.asset(
+                  r.imageAsset,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => const Center(
+                    child: Text('🧸', style: TextStyle(fontSize: 80)),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTags(StoryRecord r) {
+    return Row(
+      children: [
+        if (r.type.isNotEmpty) ...[
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: kAccentLight,
+              borderRadius: kRadiusMedium,
+              border: Border.all(color: kAccent.withOpacity(0.3)),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text('🎭', style: TextStyle(fontSize: 14)),
+                const SizedBox(width: 4),
+                Text(
+                  r.type,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: kSecondary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+        ],
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            gradient: kPrimaryGradient,
+            borderRadius: kRadiusMedium,
+            boxShadow: kShadowSmall,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('🧸', style: TextStyle(fontSize: 14)),
+              const SizedBox(width: 4),
+              Text(
+                r.animal,
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],
           ),
         ),
+      ],
+    );
+  }
+
+  Widget _buildTimeInfo(String dateStr) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: kSurfaceLight,
+        borderRadius: kRadiusMedium,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.calendar_today_rounded, size: 14, color: kTextSecondary),
+          const SizedBox(width: 6),
+          Text(
+            dateStr,
+            style: kBodySmall.copyWith(color: kTextSecondary),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStoryContent() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: kCardBg,
+        borderRadius: kRadiusXLarge,
+        border: Border.all(color: kBorderLight),
+        boxShadow: kShadowSmall,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: kAccentLight,
+                  borderRadius: kRadiusMedium,
+                  border: Border.all(color: kAccent.withOpacity(0.3)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text('📖', style: TextStyle(fontSize: 14)),
+                    const SizedBox(width: 4),
+                    Text(
+                      '故事内容',
+                      style: kLabelMedium.copyWith(color: kSecondary),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Text(
+            '这是一个关于${widget.record.animal}的精彩故事...',
+            style: kBodyLarge.copyWith(
+              height: 1.8,
+              color: kTextPrimary,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: kPrimaryLight,
+              borderRadius: kRadiusMedium,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text('💡', style: TextStyle(fontSize: 14)),
+                const SizedBox(width: 4),
+                Text(
+                  '点击返回继续探索',
+                  style: kBodySmall.copyWith(color: kPrimary),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
